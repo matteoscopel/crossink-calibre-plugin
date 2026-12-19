@@ -6,17 +6,8 @@ applied before transfer.
 
 ## What it is
 
-- A **fork of the CrossPoint Reader Calibre plugin**
-  ([crosspoint-reader/calibre-plugins](https://github.com/crosspoint-reader/calibre-plugins),
-  MIT) — discovery, WebSocket upload, on-device book marking, live progress
-  dialog. CrossInk firmware keeps that web-server protocol.
-- With the optimizer replaced by **Inky's** (`epubkit_pipeline` from
-  [uxjulia/inky-self-hosted](https://github.com/uxjulia/inky-self-hosted)):
-  panel-sized 4-level-grayscale images, CSS tree-shaking, HTML/text cleanup,
-  long-section splitting, embedded fonts removal, missing-cover generation,
-  and the CrossInk sidecars the firmware reads — `META-INF/x-locations.json`
-  (stable reference pages) and prebuilt PXC2 image caches
-  (`META-INF/crossink/...`).
+A **fork of the CrossPoint Reader Calibre plugin**
+  ([crosspoint-reader/calibre-plugins](https://github.com/crosspoint-reader/calibre-plugins)) with the optimizer replaced by **Inky's** ([uxjulia/inky-self-hosted](https://github.com/uxjulia/inky-self-hosted)).
 
 ## Differences with the CrossPoint plugin
 
