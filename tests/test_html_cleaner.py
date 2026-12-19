@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 
-PIPELINE_DIR = Path(__file__).resolve().parents[1] / 'crossink_reader' / 'epubkit_pipeline'
+PIPELINE_DIR = Path(__file__).resolve().parents[1] / 'crossink_calibre_plugin' / 'epubkit_pipeline'
 sys.path.insert(0, str(PIPELINE_DIR))
 
 from html_cleaner import remove_oceanofpdf_containers, strip_unnecessary_attributes  # noqa: E402

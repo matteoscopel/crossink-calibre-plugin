@@ -20,7 +20,7 @@ applied before transfer.
 
 Because the Inky pipeline is GPL-3.0, this plugin is distributed under
 GPL-3.0 (`LICENSE`); the upstream driver code remains under its original MIT
-license (`LICENSE-MIT-upstream.txt`). See `crossink_reader/README.md` for
+license (`LICENSE-MIT-upstream.txt`). See `crossink_calibre_plugin/README.md` for
 usage, optimizer options, and Calibre-specific adaptations (no cssutils /
 CairoSVG in Calibre's bundled Python — replaced with a built-in CSS filter
 and Qt's SVG renderer).
@@ -28,7 +28,7 @@ and Qt's SVG renderer).
 ## Install
 
 ```
-make zip   # produces crossink_reader-v0.2.1.zip
+make zip   # produces crossink-calibre-plugin-v0.2.2.zip
 ```
 
 In Calibre: **Preferences → Advanced → Plugins → Load plugin from file**,
@@ -39,7 +39,7 @@ settings to apply Inky's optimizer on send.
 ## Develop
 
 ```
-make install  # calibre-customize -b crossink_reader
+make install  # calibre-customize -b crossink_calibre_plugin
 make test     # tests/run_tests.py under calibre-debug
 make remove   # remove from Calibre
 ```

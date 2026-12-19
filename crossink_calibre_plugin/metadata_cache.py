@@ -17,7 +17,7 @@ pruned when a file is deleted or no longer present on the device.
 from calibre.utils.config import JSONConfig
 
 # Stored on disk alongside the other plugin prefs.
-_CACHE = JSONConfig('plugins/crossink_reader_devices')
+_CACHE = JSONConfig('plugins/crossink_calibre_plugin_devices')
 _CACHE.defaults['books'] = {}
 
 

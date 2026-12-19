@@ -22,7 +22,7 @@ class CrossInkDevice(DeviceConfig, DevicePlugin):
     description += 'Reader plugin, with Inky optimizer; see README)'
     supported_platforms = ['windows', 'osx', 'linux']
     author = 'CrossInk Calibre Plugin contributors'
-    version = (0, 2, 1)
+    version = (0, 2, 2)
 
     # Invalid USB vendor info to avoid USB scans matching.
     VENDOR_ID = [0xFFFF]

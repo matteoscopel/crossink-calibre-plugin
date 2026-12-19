@@ -125,7 +125,7 @@ falls back to 192.168.4.1:81.
 ```
 make install   # build+install into Calibre (calibre-customize -b)
 make test      # unit tests under Calibre's bundled Python
-make zip       # crossink_reader-vX.Y.Z.zip
+make zip       # crossink-calibre-plugin-vX.Y.Z.zip
 make remove    # remove "CrossInk Calibre" from Calibre
 ```
 

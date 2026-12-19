@@ -22,7 +22,10 @@ from qt.core import (
 from .log import get_log_text
 
 
-PREFS = JSONConfig('plugins/crossink_reader')
+PREFS = JSONConfig('plugins/crossink_calibre_plugin')
+# Package was named crossink_reader in v0.1.0-v0.2.1; carry its settings
+# over once so the rename doesn't reset user preferences.
+_OLD_PREFS = JSONConfig('plugins/crossink_reader')
 PREFS.defaults['host'] = '192.168.4.1'
 PREFS.defaults['port'] = 81
 PREFS.defaults['path'] = '/'
@@ -58,6 +61,18 @@ PREFS.defaults['optimize_split'] = True
 PREFS.defaults['optimize_chars_per_ref_page'] = 1500
 PREFS.defaults['device_target'] = 'auto'  # 'auto' | any DEVICE_PROFILES key
 PREFS.defaults['_contrast_factor_1_2_migration'] = False
+PREFS.defaults['_pref_key_migration'] = False
+
+if not PREFS['_pref_key_migration']:
+    for _key in list(PREFS.defaults):
+        if _key.startswith('_'):
+            continue
+        try:
+            PREFS[_key] = _OLD_PREFS[_key]
+        except Exception:
+            pass
+    PREFS['_pref_key_migration'] = True
+del _OLD_PREFS
 
 # One-time migration: v0.1.0 shipped Inky's backend default (1.5); Inky's
 # frontend/UI default is 1.2. Align existing installs once.

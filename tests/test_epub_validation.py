@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from crossink_reader.epub_validation import EpubValidationError, validate_epub_archive
+from crossink_calibre_plugin.epub_validation import EpubValidationError, validate_epub_archive
 
 
 class EpubValidationTests(unittest.TestCase):

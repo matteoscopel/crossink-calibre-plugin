@@ -1,4 +1,4 @@
-"""Adapter-level tests: crossink_reader.optimizer.optimize_epub.
+"""Adapter-level tests: crossink_calibre_plugin.optimizer.optimize_epub.
 
 Ported from Inky's test_optimizer_service.py (which targets the FastAPI
 service layer) to this plugin's driver-facing adapter API.
@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from crossink_reader.optimizer import (  # noqa: E402
+from crossink_calibre_plugin.optimizer import (  # noqa: E402
     DEVICE_PROFILE_ORDER,
     Options,
     optimize_epub,

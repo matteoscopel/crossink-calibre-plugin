@@ -12,7 +12,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-for path in (ROOT, os.path.join(ROOT, 'crossink_reader', 'epubkit_pipeline')):
+for path in (ROOT, os.path.join(ROOT, 'crossink_calibre_plugin', 'epubkit_pipeline')):
     if path not in sys.path:
         sys.path.insert(0, path)
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')

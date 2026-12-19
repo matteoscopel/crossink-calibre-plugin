@@ -9,7 +9,7 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PIPELINE = ROOT / 'crossink_reader' / 'epubkit_pipeline'
+PIPELINE = ROOT / 'crossink_calibre_plugin' / 'epubkit_pipeline'
 
 def module(name):
     spec = importlib.util.spec_from_file_location(name, PIPELINE / (name + '.py'))
