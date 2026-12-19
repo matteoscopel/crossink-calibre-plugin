@@ -18,7 +18,7 @@ applied before transfer.
   (stable reference pages) and prebuilt PXC2 image caches
   (`META-INF/crossink/...`).
 
-## Why this instead of the CrossPoint plugin?
+## Differences with the CrossPoint plugin
 
 Shared base (discovery, upload, on-device marking), but built for **CrossInk** firmware:
 
