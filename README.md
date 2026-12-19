@@ -13,9 +13,9 @@ A **fork of the CrossPoint Reader Calibre plugin**
 
 Shared base (discovery, upload, on-device marking), but built for **CrossInk** firmware:
 
-- **Better optimizations (Inky pipeline):** 4-level e-ink quantization with contrast boost (vs. plain grayscale), CSS tree-shaking, HTML/text cleanup, SVG rasterization, TOC/cover repair, and long-section splitting — plus the sidecars CrossInk actually reads: stable reference page numbers (`x-locations.json`) and prebuilt PXC2 image caches for faster image rendering. Upstream instead writes a position map CrossInk ignores. (Trade-off: embedded caches make the .epub somewhat larger.)
-- **More devices:** all seven Inky targets — Xteink X4, X3, X4 Pro, X4 Classic, Seeed Sticky, BOOX Picco, EEGO A4 — vs. upstream's X3/X4 only. Auto-detect by board name.
-- **Better settings UX:** tabbed panel (Optimizer first, no scrolling), optimization **on by default**, Inky-matching options/defaults with Reset Defaults, and an **optional** log window (upstream always shows its console dialog).
+- **Better optimizations (Inky pipeline):** 4-level e-ink quantization with contrast boost (vs. plain grayscale), CSS tree-shaking, HTML/text cleanup, SVG rasterization, TOC/cover repair, and long-section splitting — plus the sidecars CrossInk actually reads: stable reference page numbers (`x-locations.json`) and prebuilt PXC2 image caches for faster image rendering.
+- **More devices:** all seven Inky targets — Xteink X4, X3, X4 Pro, X4 Classic, Seeed Sticky, BOOX Picco, EEGO A4. Auto-detect by board name.
+- **Better settings UX:** tabbed panel, optimization on by default, Inky-matching options/defaults with Reset Defaults, and an optional log window.
 
 ## Install
 
