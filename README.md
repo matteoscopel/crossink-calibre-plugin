@@ -48,5 +48,4 @@ and Qt's SVG renderer).
 make install  # calibre-customize -b crossink_calibre_plugin
 make test     # tests/run_tests.py under calibre-debug
 make remove   # remove from Calibre
-```
 
