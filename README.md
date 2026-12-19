@@ -28,7 +28,7 @@ and Qt's SVG renderer).
 ## Install
 
 ```
-make zip   # produces crossink_reader-v0.2.0.zip
+make zip   # produces crossink_reader-v0.2.1.zip
 ```
 
 In Calibre: **Preferences → Advanced → Plugins → Load plugin from file**,

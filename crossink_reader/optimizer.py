@@ -1,4 +1,4 @@
-"""EPUB optimizer adapter for CrossInk Reader.
+"""EPUB optimizer adapter for CrossInk Calibre.
 
 Wraps Inky's epubkit pipeline (``backend/app/optimizer/epubkit_pipeline`` in
 https://github.com/uxjulia/inky-self-hosted, GPL-3.0 — see the plugin README

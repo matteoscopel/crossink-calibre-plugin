@@ -1,7 +1,7 @@
 .PHONY: install list remove zip test release bump-patch bump-minor bump-major
 
 PLUGIN_DIR = crossink_reader
-PLUGIN_NAME = CrossInk Reader
+PLUGIN_NAME = CrossInk Calibre
 CALIBRE = /Applications/calibre.app/Contents/MacOS/calibre-customize
 VERSION = $(shell python3 -c "import re; m=re.search(r'version\s*=\s*\((\d+),\s*(\d+),\s*(\d+)\)', open('$(PLUGIN_DIR)/driver.py').read()); print(f'{m.group(1)}.{m.group(2)}.{m.group(3)}')")
 ZIP_NAME = $(PLUGIN_DIR)-v$(VERSION).zip

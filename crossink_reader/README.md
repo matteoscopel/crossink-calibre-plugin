@@ -1,4 +1,4 @@
-# CrossInk Reader Calibre Plugin
+# CrossInk Calibre Plugin
 
 This plugin adds CrossInk e-readers as a wireless device in Calibre. It uploads
 EPUB files over WebSocket to the CrossInk web server (inherited from CrossPoint
@@ -88,7 +88,7 @@ original is sent unchanged so a transfer is never blocked.
 ### Using the optimizer
 
 1. Open **Preferences → Plugins**, expand **Device Interface plugins**, select
-   **CrossInk Reader**, and click **Customize plugin**.
+   **CrossInk Calibre**, and click **Customize plugin**.
 2. Check **Optimize EPUBs before transfer**. The options below it enable:
    "Optimize for" device (Auto-detect, Xteink X4/X3/X4 Pro/X4 Classic,
    Seeed Sticky, BOOX Picco, EEGO A4), Use Original Filename + filename
@@ -126,7 +126,7 @@ falls back to 192.168.4.1:81.
 make install   # build+install into Calibre (calibre-customize -b)
 make test      # unit tests under Calibre's bundled Python
 make zip       # crossink_reader-vX.Y.Z.zip
-make remove    # remove "CrossInk Reader" from Calibre
+make remove    # remove "CrossInk Calibre" from Calibre
 ```
 
 Tests live in `../tests/` and run with `calibre-debug tests/run_tests.py`

@@ -383,7 +383,7 @@ class CrossInkConfigWidget(QWidget):
 class CrossInkConfigDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle('CrossInk Reader')
+        self.setWindowTitle('CrossInk Calibre')
         self.widget = CrossInkConfigWidget()
         layout = QVBoxLayout(self)
         layout.addWidget(self.widget)

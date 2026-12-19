@@ -16,13 +16,13 @@ from .log import add_log
 
 
 class CrossInkDevice(DeviceConfig, DevicePlugin):
-    name = 'CrossInk Reader'
-    gui_name = 'CrossInk Reader'
-    description = 'CrossInk Reader wireless device (fork of the CrossPoint '
+    name = 'CrossInk Calibre'
+    gui_name = 'CrossInk Calibre'
+    description = 'CrossInk Calibre wireless device (fork of the CrossPoint '
     description += 'Reader plugin, with Inky optimizer; see README)'
     supported_platforms = ['windows', 'osx', 'linux']
     author = 'CrossInk Calibre Plugin contributors'
-    version = (0, 2, 0)
+    version = (0, 2, 1)
 
     # Invalid USB vendor info to avoid USB scans matching.
     VENDOR_ID = [0xFFFF]
@@ -98,20 +98,20 @@ class CrossInkDevice(DeviceConfig, DevicePlugin):
         from functools import partial
         p = partial(print, file=output)
         if self.is_connected:
-            p(f'A CrossInk Reader is already connected at {self.device_host}:{self.device_port}')
+            p(f'A CrossInk Calibre is already connected at {self.device_host}:{self.device_port}')
             return True
-        p('Looking for a CrossInk Reader on the network...')
+        p('Looking for a CrossInk Calibre on the network...')
         try:
             # Bypass the discovery throttle so a fresh scan happens.
             self.last_discovery = 0.0
             dev = self.detect_managed_devices(devices_on_system, force_refresh=True)
         except Exception as exc:
-            p(f'Error while probing for a CrossInk Reader: {exc}')
+            p(f'Error while probing for a CrossInk Calibre: {exc}')
             return False
         if dev is not None:
-            p(f'Found a CrossInk Reader at {self.device_host}:{self.device_port}')
+            p(f'Found a CrossInk Calibre at {self.device_host}:{self.device_port}')
             return True
-        p('No CrossInk Reader detected on the network')
+        p('No CrossInk Calibre detected on the network')
         return False
 
     def _detect_device_model(self):
@@ -142,7 +142,7 @@ class CrossInkDevice(DeviceConfig, DevicePlugin):
         host = self.device_host or PREFS['host']
         device_info = {
             'device_store_uuid': 'crossink-' + host.replace('.', '-'),
-            'device_name': 'CrossInk Reader',
+            'device_name': 'CrossInk Calibre',
             'device_version': '1',
         }
         return (self.gui_name, '1', '1', '', {'main': device_info})
