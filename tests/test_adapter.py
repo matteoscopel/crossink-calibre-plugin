@@ -157,9 +157,23 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(opts.quality, 70)
         self.assertEqual(opts.contrast_factor, 1.2)
         self.assertTrue(opts.use_original_filename)
+        self.assertTrue(opts.crossink_sidecars)
         self.assertEqual(opts.characters_per_reference_page, 1500)
         self.assertEqual(opts.filename_render_first, 'Book Title')
         self.assertEqual(opts.filename_render_second, 'Author')
+
+    def test_sidecars_can_be_disabled_for_crosspoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            epub_path = Path(tmp) / "source.epub"
+            write_minimal_epub(epub_path, "Plain Book", "Author")
+            out, _summary = self.run_optimizer(
+                epub_path, tmp, crossink_sidecars=False)
+            with zipfile.ZipFile(out) as archive:
+                names = archive.namelist()
+                self.assertNotIn('META-INF/x-locations.json', names)
+                self.assertFalse(
+                    any(n.startswith('META-INF/crossink/') for n in names))
+                self.assertEqual(names[0], 'mimetype')
 
     def test_invalid_epub_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

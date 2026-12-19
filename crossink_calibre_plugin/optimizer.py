@@ -111,7 +111,8 @@ class Options(object):
                  characters_per_reference_page=DEFAULT_CHARACTERS_PER_REFERENCE_PAGE,
                  use_original_filename=True,
                  filename_render_first=DEFAULT_FILENAME_RENDER_FIRST,
-                 filename_render_second=DEFAULT_FILENAME_RENDER_SECOND):
+                 filename_render_second=DEFAULT_FILENAME_RENDER_SECOND,
+                 crossink_sidecars=True):
         self.quality = int(quality)
         self.grayscale = bool(grayscale)
         self.contrast_boost = bool(contrast_boost)
@@ -134,6 +135,9 @@ class Options(object):
         self.use_original_filename = bool(use_original_filename)
         self.filename_render_first = filename_render_first or ''
         self.filename_render_second = filename_render_second or ''
+        # CrossInk-only sidecars (x-locations + PXC2 caches); off makes the
+        # output a plain EPUB usable with upstream CrossPoint firmware too.
+        self.crossink_sidecars = bool(crossink_sidecars)
 
 
 def optimize_epub(in_path, out_path, profile, opts, log_fn=None):
@@ -204,6 +208,7 @@ def optimize_epub(in_path, out_path, profile, opts, log_fn=None):
         use_original_filename=opts.use_original_filename,
         filename_render_first=opts.filename_render_first,
         filename_render_second=opts.filename_render_second,
+        generate_crossink_sidecars=opts.crossink_sidecars,
     )
 
     def _progress(_pct, message):

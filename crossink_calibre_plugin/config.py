@@ -59,6 +59,7 @@ PREFS.defaults['optimize_remove_fonts'] = True
 PREFS.defaults['optimize_remove_css'] = True
 PREFS.defaults['optimize_text_cleanup'] = True
 PREFS.defaults['optimize_split'] = True
+PREFS.defaults['optimize_crossink_sidecars'] = True
 PREFS.defaults['optimize_chars_per_ref_page'] = 1500
 PREFS.defaults['device_target'] = 'auto'  # 'auto' | any DEVICE_PROFILES key
 PREFS.defaults['_contrast_factor_1_2_migration'] = False
@@ -141,6 +142,8 @@ class CrossInkConfigWidget(QWidget):
             'Rotate and split landscape images', self)
         self.optimize_remove_fonts = QCheckBox('Remove Embedded Fonts', self)
         self.optimize_split = QCheckBox('Split long EPUB sections', self)
+        self.optimize_crossink_sidecars = QCheckBox(
+            'Embed CrossInk sidecars (stable pages + image caches)', self)
 
         self.optimize_quality = QSpinBox(self)
         self.optimize_quality.setRange(1, 100)
@@ -227,6 +230,8 @@ class CrossInkConfigWidget(QWidget):
         self.optimize_light_novel.setChecked(PREFS['optimize_light_novel'])
         self.optimize_remove_fonts.setChecked(PREFS['optimize_remove_fonts'])
         self.optimize_split.setChecked(PREFS['optimize_split'])
+        self.optimize_crossink_sidecars.setChecked(
+            PREFS['optimize_crossink_sidecars'])
         self.optimize_quality.setValue(PREFS['optimize_quality'])
         self.optimize_chars_per_ref_page.setValue(PREFS['optimize_chars_per_ref_page'])
         idx = self.device_target.findData(PREFS['device_target'])
@@ -299,6 +304,7 @@ class CrossInkConfigWidget(QWidget):
         optimizer_form.addRow('', self.optimize_light_novel)
         optimizer_form.addRow('', self.optimize_remove_fonts)
         optimizer_form.addRow('', self.optimize_split)
+        optimizer_form.addRow('', self.optimize_crossink_sidecars)
         optimizer_form.addRow('Stable Page Numbers: Characters per page',
                               self.optimize_chars_per_ref_page)
         optimizer_form.addRow('', self.optimize_reset)
@@ -371,6 +377,8 @@ class CrossInkConfigWidget(QWidget):
         # optimize_remove_css / optimize_text_cleanup have no Inky UI;
         # their stored prefs (default on) are left untouched here.
         PREFS['optimize_split'] = bool(self.optimize_split.isChecked())
+        PREFS['optimize_crossink_sidecars'] = bool(
+            self.optimize_crossink_sidecars.isChecked())
         PREFS['optimize_quality'] = int(self.optimize_quality.value())
         PREFS['optimize_chars_per_ref_page'] = int(self.optimize_chars_per_ref_page.value())
         PREFS['device_target'] = self.device_target.currentData()
@@ -395,6 +403,7 @@ class CrossInkConfigWidget(QWidget):
         self.optimize_light_novel.setChecked(False)
         self.optimize_remove_fonts.setChecked(True)
         self.optimize_split.setChecked(True)
+        self.optimize_crossink_sidecars.setChecked(True)
         self.optimize_chars_per_ref_page.setValue(1500)
         self._sync_optimizer_enabled(self.optimize.isChecked())
 
@@ -406,7 +415,7 @@ class CrossInkConfigWidget(QWidget):
                   self.optimize_eink_quantize,
                   self.optimize_preserve_cover_color, self.optimize_light_novel,
                   self.optimize_remove_fonts,
-                  self.optimize_split,
+                  self.optimize_split, self.optimize_crossink_sidecars,
                   self.optimize_quality, self.optimize_quality_slider,
                   self.optimize_chars_per_ref_page,
                   self.optimize_reset,

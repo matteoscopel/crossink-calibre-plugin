@@ -5,7 +5,13 @@ https://github.com/uxjulia/inky-self-hosted (GPL-3.0; see the repo-root
 `LICENSE`). `epub_validation.py` in the parent package is likewise from
 Inky's `backend/app/epub_validation.py`.
 
-Local modifications for Calibre's bundled Python:
+Local modifications for Calibre's bundled Python / plugin needs:
+
+- `epub_processor.py`: added `ProcessingOptions.generate_crossink_sidecars`
+  (default on). When off, the X-locations manifest, CrossInk optimizer
+  manifest/index, and prebuilt PXC2 files are not written, so output
+  suits upstream CrossPoint firmware too. Exposed in plugin preferences
+  as "Embed CrossInk sidecars".
 
 - `html_cleaner.py`: `cssutils` is not bundled with Calibre. The two
   cssutils-based functions (`remove_unused_css`,

@@ -65,6 +65,10 @@ class ProcessingOptions:
     light_novel_mode: bool = False
     light_novel_rotate_left: bool = True
     generate_missing_cover: bool = True
+    # CrossInk Calibre plugin addition: when False, skip the CrossInk-only
+    # sidecars (x-locations manifest, optimizer manifest/index, PXC2 caches)
+    # so the output also suits upstream CrossPoint firmware. Default on.
+    generate_crossink_sidecars: bool = True
     clean_metadata: bool = False
     text_cleanup: bool = True
     normalize_quotes: bool = False
@@ -476,7 +480,8 @@ def process_epub(input_path: str, output_path: str,
 
                     report.image_details.append(result.details)
 
-                if result.pxc_bytes and result.width > 0 and result.height > 0:
+                if (options.generate_crossink_sidecars and result.pxc_bytes
+                        and result.width > 0 and result.height > 0):
                     pxc_dir.mkdir(parents=True, exist_ok=True)
                     source_key = f"{os.path.relpath(new_path, work_dir)}:{result.width}x{result.height}"
                     pxc_name = hashlib.sha1(source_key.encode('utf-8')).hexdigest()[:20] + '.pxc2'
@@ -651,27 +656,28 @@ def process_epub(input_path: str, output_path: str,
         report.toc_status = toc_msg
 
         # Step 20: Generate X location sidecar (92%)
-        _progress(92, "Generating X locations...")
-        report.x_locations, report.x_reference_pages = write_x_location_manifest(
-            work_dir, opf_path, options.characters_per_reference_page, source_spine_map
-        )
-        report.crossink_image_caches = write_crossink_optimizer_manifest(
-            work_dir,
-            opf_path,
-            image_cache_entries,
-            {
-                'htmlNormalized': True,
-                'cssFlattened': False,
-                'xLocations': True,
-                'prebuiltPxc': bool(image_cache_entries),
-            },
-            {
-                'device': options.target_device,
-                'width': options.max_width,
-                'height': options.max_height,
-                'grayscaleLevels': 4,
-            },
-        )
+        if options.generate_crossink_sidecars:
+            _progress(92, "Generating X locations...")
+            report.x_locations, report.x_reference_pages = write_x_location_manifest(
+                work_dir, opf_path, options.characters_per_reference_page, source_spine_map
+            )
+            report.crossink_image_caches = write_crossink_optimizer_manifest(
+                work_dir,
+                opf_path,
+                image_cache_entries,
+                {
+                    'htmlNormalized': True,
+                    'cssFlattened': False,
+                    'xLocations': True,
+                    'prebuiltPxc': bool(image_cache_entries),
+                },
+                {
+                    'device': options.target_device,
+                    'width': options.max_width,
+                    'height': options.max_height,
+                    'grayscaleLevels': 4,
+                },
+            )
 
         # Step 20: Clean OS artifacts (93%)
         _progress(93, "Cleaning up...")
