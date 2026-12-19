@@ -28,9 +28,7 @@ Shared base (discovery, upload, on-device marking), but built for **CrossInk** f
 
 ## Install
 
-```
-make zip   # produces crossink-calibre-plugin-v0.2.3.zip
-```
+Download the zip of the latest release.
 
 In Calibre: **Preferences → Advanced → Plugins → Load plugin from file**,
 select the ZIP itself (do not extract). The device appears once discoverable
