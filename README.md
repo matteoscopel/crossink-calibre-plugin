@@ -45,7 +45,4 @@ license (`LICENSE-MIT-upstream.txt`). See `crossink_calibre_plugin/README.md` fo
 usage, optimizer options, and Calibre-specific adaptations (no cssutils /
 CairoSVG in Calibre's bundled Python — replaced with a built-in CSS filter
 and Qt's SVG renderer).
-make install  # calibre-customize -b crossink_calibre_plugin
-make test     # tests/run_tests.py under calibre-debug
-make remove   # remove from Calibre
 
