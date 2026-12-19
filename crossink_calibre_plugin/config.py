@@ -6,7 +6,7 @@ from qt.core import (
     QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
-    QFrame,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -14,6 +14,7 @@ from qt.core import (
     QPushButton,
     QSlider,
     QSpinBox,
+    QTabWidget,
     Qt,
     QVBoxLayout,
     QWidget,
@@ -41,7 +42,7 @@ PREFS.defaults['book_cooldown'] = 1
 PREFS.defaults['socket_timeout'] = 30
 # Optimizer settings (defaults mirror Inky's frontend
 # defaultOptimizerSettings in inky-self-hosted: frontend/src/appConstants.ts).
-PREFS.defaults['optimize'] = False
+PREFS.defaults['optimize'] = True
 PREFS.defaults['optimize_show_log'] = False
 PREFS.defaults['optimize_use_original_filename'] = True
 PREFS.defaults['optimize_filename_render_first'] = 'Book Title'
@@ -62,6 +63,7 @@ PREFS.defaults['optimize_chars_per_ref_page'] = 1500
 PREFS.defaults['device_target'] = 'auto'  # 'auto' | any DEVICE_PROFILES key
 PREFS.defaults['_contrast_factor_1_2_migration'] = False
 PREFS.defaults['_pref_key_migration'] = False
+PREFS.defaults['_optimize_default_migration'] = False
 
 if not PREFS['_pref_key_migration']:
     for _key in list(PREFS.defaults):
@@ -80,12 +82,22 @@ if not PREFS['_contrast_factor_1_2_migration']:
     PREFS['optimize_contrast_factor'] = 1.2
     PREFS['_contrast_factor_1_2_migration'] = True
 
+# One-time migration: optimization is now on by default (existing installs
+# have a stored False that would otherwise shadow the new default).
+if not PREFS['_optimize_default_migration']:
+    PREFS['optimize'] = True
+    PREFS['_optimize_default_migration'] = True
+
 
 class CrossInkConfigWidget(QWidget):
     def __init__(self):
         super().__init__()
-        layout = QFormLayout(self)
-        layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        # Tabbed layout: Connection / Upload / Optimizer / Log. Widget
+        # attribute names and PREFS keys are unchanged by the regrouping.
+        self.tabs = QTabWidget(self)
+        layout.addWidget(self.tabs)
         self.host = QLineEdit(self)
         self.port = QSpinBox(self)
         self.port.setRange(1, 65535)
@@ -220,66 +232,77 @@ class CrossInkConfigWidget(QWidget):
         idx = self.device_target.findData(PREFS['device_target'])
         self.device_target.setCurrentIndex(idx if idx >= 0 else 0)
 
-        layout.addRow('Host', self.host)
-        layout.addRow('Port', self.port)
+        def form_tab():
+            page = QWidget(self.tabs)
+            page_layout = QVBoxLayout(page)
+            form = QFormLayout()
+            form.setFieldGrowthPolicy(
+                QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
+            page_layout.addLayout(form)
+            page_layout.addStretch(1)
+            return page, form
 
-        notice = QLabel('Host and port settings are fallback values used only when the device is not auto-discoverable by UDP broadcast.')
-        notice.setWordWrap(True)
-        notice.setStyleSheet('color: gray; font-style: italic;')
-        layout.addRow('', notice)
+        def note(text):
+            label = QLabel(text)
+            label.setWordWrap(True)
+            label.setStyleSheet('color: gray; font-style: italic;')
+            return label
 
-        layout.addRow('Upload path', self.path)
-        layout.addRow('Upload template', self.upload_template)
-        layout.addRow('Chunk size', self.chunk_size)
+        # --- Connection tab ---
+        connection_tab, connection_form = form_tab()
+        connection_form.addRow('Host', self.host)
+        connection_form.addRow('Port', self.port)
+        connection_form.addRow('', note(
+            'Host/port are fallback values, used only when the device is '
+            'not auto-discoverable by UDP broadcast.'))
+        connection_form.addRow('Chunk size', self.chunk_size)
+        self.tabs.addTab(connection_tab, 'Connection')
 
-        reliability_heading = QLabel('<b>Upload reliability</b>')
-        layout.addRow(reliability_heading)
-        reliability_notice = QLabel('Retries resend the current book from the beginning after transient WebSocket failures.')
-        reliability_notice.setWordWrap(True)
-        reliability_notice.setStyleSheet('color: gray; font-style: italic;')
-        layout.addRow('', reliability_notice)
-        layout.addRow('Upload retries', self.upload_retries)
-        layout.addRow('Retry delay', self.retry_delay)
-        layout.addRow('Delay between books', self.book_cooldown)
-        layout.addRow('Socket timeout', self.socket_timeout)
+        # --- Upload tab ---
+        upload_tab, upload_form = form_tab()
+        upload_form.addRow('Upload path', self.path)
+        upload_form.addRow('Upload template', self.upload_template)
+        upload_form.addRow('', self.send_to_root)
+        upload_form.addRow('', self.fetch_metadata)
+        upload_form.addRow('', self.overwrite_existing)
 
-        layout.addRow('', self.debug)
-        layout.addRow('', self.fetch_metadata)
-        layout.addRow('', self.send_to_root)
-        layout.addRow('', self.overwrite_existing)
+        reliability = QGroupBox('Upload reliability', upload_tab)
+        reliability_form = QFormLayout(reliability)
+        reliability_form.setFieldGrowthPolicy(
+            QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
+        reliability_form.addRow('', note(
+            'Retries resend the current book from the beginning after '
+            'transient WebSocket failures.'))
+        reliability_form.addRow('Upload retries', self.upload_retries)
+        reliability_form.addRow('Retry delay', self.retry_delay)
+        reliability_form.addRow('Delay between books', self.book_cooldown)
+        reliability_form.addRow('Socket timeout', self.socket_timeout)
+        upload_form.addRow('', reliability)
+        self.tabs.addTab(upload_tab, 'Upload')
 
-        sep = QFrame(self)
-        sep.setFrameShape(QFrame.Shape.HLine)
-        sep.setFrameShadow(QFrame.Shadow.Sunken)
-        layout.addRow(sep)
-
-        opt_heading = QLabel('<b>Optimizer</b>')
-        layout.addRow(opt_heading)
-        opt_notice = QLabel("Applies Inky's CrossInk optimizer before transfer: resizes "
-                            'images to the panel, converts to 4-level grayscale, tree-shakes '
-                            'CSS, cleans HTML/text, splits long sections, and embeds '
-                            'CrossInk x-locations + prebuilt image caches. '
-                            'Settings/defaults match Inky; the log window is optional.')
-        opt_notice.setWordWrap(True)
-        opt_notice.setStyleSheet('color: gray; font-style: italic;')
-        layout.addRow('', opt_notice)
-        layout.addRow('', self.optimize)
-        layout.addRow('', self.optimize_show_log)
-        layout.addRow('Optimize for', self.device_target)
-        layout.addRow('', self.optimize_use_original_filename)
-        layout.addRow('Filename render', self.optimize_filename_row)
-        layout.addRow('JPEG quality', self.optimize_quality_row)
-        layout.addRow('Contrast multiplier', self.optimize_contrast_row)
-        layout.addRow('', self.optimize_grayscale)
-        layout.addRow('', self.optimize_preserve_cover_color)
-        layout.addRow('', self.optimize_contrast_boost)
-        layout.addRow('', self.optimize_eink_quantize)
-        layout.addRow('', self.optimize_light_novel)
-        layout.addRow('', self.optimize_remove_fonts)
-        layout.addRow('', self.optimize_split)
-        layout.addRow('Stable Page Numbers: Characters per page',
-                      self.optimize_chars_per_ref_page)
-        layout.addRow('', self.optimize_reset)
+        # --- Optimizer tab (opens here; mirrors Inky's settings modal) ---
+        optimizer_tab, optimizer_form = form_tab()
+        optimizer_form.addRow('', note(
+            "Applies Inky's CrossInk optimizer before transfer "
+            '(settings/defaults match Inky).'))
+        optimizer_form.addRow('', self.optimize)
+        optimizer_form.addRow('', self.optimize_show_log)
+        optimizer_form.addRow('Optimize for', self.device_target)
+        optimizer_form.addRow('', self.optimize_use_original_filename)
+        optimizer_form.addRow('Filename render', self.optimize_filename_row)
+        optimizer_form.addRow('JPEG quality', self.optimize_quality_row)
+        optimizer_form.addRow('Contrast multiplier', self.optimize_contrast_row)
+        optimizer_form.addRow('', self.optimize_grayscale)
+        optimizer_form.addRow('', self.optimize_preserve_cover_color)
+        optimizer_form.addRow('', self.optimize_contrast_boost)
+        optimizer_form.addRow('', self.optimize_eink_quantize)
+        optimizer_form.addRow('', self.optimize_light_novel)
+        optimizer_form.addRow('', self.optimize_remove_fonts)
+        optimizer_form.addRow('', self.optimize_split)
+        optimizer_form.addRow('Stable Page Numbers: Characters per page',
+                              self.optimize_chars_per_ref_page)
+        optimizer_form.addRow('', self.optimize_reset)
+        self.tabs.addTab(optimizer_tab, 'Optimizer')
 
         self.optimize.toggled.connect(self._sync_optimizer_enabled)
         self.optimize_grayscale.toggled.connect(
@@ -290,18 +313,29 @@ class CrossInkConfigWidget(QWidget):
             lambda _checked=False: self._sync_optimizer_enabled(self.optimize.isChecked()))
         self._sync_optimizer_enabled(self.optimize.isChecked())
 
-        self.log_view = QPlainTextEdit(self)
+        # --- Log tab ---
+        log_tab = QWidget(self.tabs)
+        log_page_layout = QVBoxLayout(log_tab)
+        log_page_layout.addWidget(self.debug)
+        self.log_view = QPlainTextEdit(log_tab)
         self.log_view.setReadOnly(True)
-        self.log_view.setPlaceholderText('Discovery log will appear here when debug is enabled.')
-        self._refresh_logs()
-
-        refresh_btn = QPushButton('Refresh Log', self)
+        self.log_view.setMinimumHeight(140)
+        self.log_view.setPlaceholderText(
+            'Discovery log will appear here when debug is enabled.')
+        log_page_layout.addWidget(self.log_view, 1)
+        refresh_btn = QPushButton('Refresh Log', log_tab)
         refresh_btn.clicked.connect(self._refresh_logs)
-        log_layout = QHBoxLayout()
-        log_layout.addWidget(refresh_btn)
+        log_button_row = QHBoxLayout()
+        log_button_row.addWidget(refresh_btn)
+        log_button_row.addStretch(1)
+        log_page_layout.addLayout(log_button_row)
+        self._refresh_logs()
+        self.tabs.addTab(log_tab, 'Log')
 
-        layout.addRow('Log', self.log_view)
-        layout.addRow('', log_layout)
+        # Optimizer is the most-used tab: put it first and open on it.
+        self.tabs.insertTab(0, optimizer_tab, 'Optimizer')
+        self.tabs.currentChanged.connect(self._on_tab_changed)
+        self.tabs.setCurrentIndex(0)  # Optimizer
 
     def save(self):
         PREFS['host'] = self.host.text().strip() or PREFS.defaults['host']
@@ -388,6 +422,10 @@ class CrossInkConfigWidget(QWidget):
         self.optimize_contrast_factor.setEnabled(contrast_enabled)
         self.optimize_contrast_slider.setEnabled(contrast_enabled)
 
+    def _on_tab_changed(self, index):
+        if self.tabs.tabText(index) == 'Log':
+            self._refresh_logs()
+
     def _refresh_logs(self):
         self.log_view.setPlainText(get_log_text())
 
@@ -399,6 +437,7 @@ class CrossInkConfigDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle('CrossInk Calibre')
+        self.resize(680, 620)
         self.widget = CrossInkConfigWidget()
         layout = QVBoxLayout(self)
         layout.addWidget(self.widget)
